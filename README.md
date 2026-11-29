@@ -319,6 +319,19 @@ runner whose kernel exposes the oid. Tag-numbering rule, maclet's own: **never c
 number, take the CI-published tag** - `build-72` is a CI re-tag of build-71's 8304a4c,
 `build-73` is CI's tag for 7fd7e86, and hand-tags are redundant noise.
 
+macker `f77d3b3` (post-build-41, the `readOnlyMountBlockage` OS-argument fix) measured on
+icarus-2 2026-11-29 ~10:55Z (go1.26.5 darwin/arm64, uid 501 non-root, `sudo -n` available,
+no `MACKER_TEST_ALLOW_NULLFS`): `go test ./...` leaves **exactly one deterministic failure**,
+`TestReadOnlyMountNamesEveryHelperItTried` - it expects "no mount helper was found", but on
+this host shape `/sbin/mount` exists and macOS's external-mount machinery execs the absent
+`mount_nullfs` itself, so helper-absence surfaces as mount exit 72/64 prose and that
+classifier never engages. Everything else is green, including the five other former darwin
+failures. **Decision (home-ops, macker's lane asked): do not tag build-42 now.** `update.sh`
+selects the highest `build-*`, and Ed's roll decision has everything frozen - a tag would
+walk the LOCK forward onto an unapproved build; CI cuts build-42 (carrying maclet's
+helper-resolution contract) when the freeze lifts. Verification ran at the SHA; tree and log
+at icarus-2:/tmp/macker-f77 and /tmp/macker-f77-test.log.
+
 Do-not-select tags (they exist upstream, they are valid builds, and they must not be
 pinned): macker `build-33` (dee408c) and `build-34` (fe460eb) put the retracted false
 kernel claim - "this kernel does not register the null filesystem at all" - in the
