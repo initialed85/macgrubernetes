@@ -332,6 +332,19 @@ walk the LOCK forward onto an unapproved build; CI cuts build-42 (carrying macle
 helper-resolution contract) when the freeze lifts. Verification ran at the SHA; tree and log
 at icarus-2:/tmp/macker-f77 and /tmp/macker-f77-test.log.
 
+Update, same hour: macker `9b5d2f3` fixed that residual as a **source** defect - `classify()`
+recognised helper-absence only from Macker's own sentence, so on a host where `mount(8)`
+execs the missing bundle helper it fell through to `mount_refused`, attributing a kernel
+verdict to a kernel that was never asked (the exact plane `probe_status` exists to carry;
+maclet's admission gate reads it). Re-verified on icarus-2 with the identical harness
+(go1.26.5 darwin/arm64, uid 501, no `MACKER_TEST_ALLOW_NULLFS`, PATH incl. sbin, `git
+archive` checkout): `go test ./...` **zero failures** (`cmd/macker ok 11.3s`), and the former
+residual `TestReadOnlyMountNamesEveryHelperItTried` PASSES with executed-not-skipped output.
+**Roll note for maclet (they were unreachable when macker wrote this):** no `probe_status`
+value is added or removed; on the mount-exec-72 host shape the value moves
+`mount_refused` → `helper_unavailable`, which is maclet's "no verdict → own OS reading"
+path - on darwin that still ends in refusal, operator-visible outcome unchanged.
+
 Do-not-select tags (they exist upstream, they are valid builds, and they must not be
 pinned): macker `build-33` (dee408c) and `build-34` (fe460eb) put the retracted false
 kernel claim - "this kernel does not register the null filesystem at all" - in the
